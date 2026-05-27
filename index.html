@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<title>THCVS Consignment Analysis — Lucy's Rock</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a18; font-size: 12px; line-height: 1.6; }
+
+  .page { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* Header */
+  .header { margin-bottom: 36px; }
+  .header-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: #888780; margin-bottom: 6px; }
+  .header-title { font-size: 28px; font-weight: 500; color: #1a1a18; margin-bottom: 4px; }
+  .header-sub { font-size: 14px; color: #5f5e5a; }
+  .header-meta { display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .meta-pill { background: #fff; border: 0.5px solid #d3d1c7; border-radius: 20px; padding: 4px 14px; font-size: 12px; color: #5f5e5a; }
+  .meta-pill strong { color: #1a1a18; }
+
+  /* Section */
+  .section { margin-bottom: 40px; }
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: #888780; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 0.5px solid #d3d1c7; }
+
+  /* Metric cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .card { background: #fff; border: 0.5px solid #d3d1c7; border-radius: 10px; padding: 14px 16px; }
+  .card-lbl { font-size: 11px; color: #888780; margin-bottom: 4px; }
+  .card-val { font-size: 24px; font-weight: 500; color: #1a1a18; }
+  .card-sub { font-size: 11px; color: #b4b2a9; margin-top: 2px; }
+  .card.green .card-val { color: #3b6d11; }
+  .card.amber .card-val { color: #ba7517; }
+  .card.red .card-val { color: #a32d2d; }
+  .card.blue .card-val { color: #185fa5; }
+  .card.purple .card-val { color: #534ab7; }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { font-size: 11px; font-weight: 500; color: #888780; text-align: left; padding: 6px 10px; border-bottom: 0.5px solid #d3d1c7; white-space: nowrap; }
+  th.r { text-align: right; }
+  td { padding: 8px 10px; border-bottom: 0.5px solid #e8e6df; color: #1a1a18; }
+  td.r { text-align: right; }
+  td.muted { color: #888780; }
+  tr:last-child td { border-bottom: none; }
+  .tbl-foot td { font-weight: 500; background: #f5f4f0; border-top: 0.5px solid #d3d1c7; border-bottom: none; }
+
+  /* Badges */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .badge-green { background: #eaf3de; color: #3b6d11; }
+  .badge-amber { background: #faeeda; color: #854f0b; }
+  .badge-red { background: #fcebeb; color: #a32d2d; }
+  .badge-blue { background: #e6f1fb; color: #185fa5; }
+  .badge-purple { background: #eeedfe; color: #534ab7; }
+  .badge-gray { background: #f1efe8; color: #5f5e5a; }
+
+  /* Chart wrapper */
+  .chart-wrap { background: #fff; border: 0.5px solid #d3d1c7; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .chart-title { font-size: 13px; font-weight: 500; color: #1a1a18; margin-bottom: 16px; }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; color: #888780; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+
+  /* Alerts */
+  .alert { border-radius: 8px; padding: 12px 14px; font-size: 13px; margin-bottom: 10px; border-left: 3px solid; }
+  .alert-red { background: #fcebeb; color: #791f1f; border-color: #e24b4a; }
+  .alert-amber { background: #faeeda; color: #633806; border-color: #ef9f27; }
+  .alert-blue { background: #e6f1fb; color: #0c447c; border-color: #378add; }
+  .alert-green { background: #eaf3de; color: #27500a; border-color: #639922; }
+  .alert strong { font-weight: 500; }
+
+  /* Highlight box */
+  .highlight-box { background: #1a1a18; color: #f5f4f0; border-radius: 10px; padding: 20px 24px; margin-bottom: 16px; }
+  .highlight-box .hl-label { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: #888780; margin-bottom: 8px; }
+  .highlight-box .hl-val { font-size: 32px; font-weight: 500; color: #fff; }
+  .highlight-box .hl-sub { font-size: 13px; color: #b4b2a9; margin-top: 4px; }
+
+  /* Two col */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Progress bar */
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-lbl { font-size: 12px; color: #5f5e5a; min-width: 180px; }
+  .bar-bg { flex: 1; height: 6px; background: #e8e6df; border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+  .bar-val { font-size: 12px; font-weight: 500; min-width: 50px; text-align: right; }
+
+  /* Divider */
+  hr { border: none; border-top: 0.5px solid #d3d1c7; margin: 32px 0; }
+
+  /* Footer */
+  .footer { font-size: 11px; color: #b4b2a9; border-top: 0.5px solid #d3d1c7; padding-top: 16px; margin-top: 40px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <p class="header-eyebrow">SentryX — Lucy's Rock LLC</p>
+    <h1 class="header-title">THCVS Consignment — Full Analysis & May Forecast</h1>
+    <p class="header-sub">Recody reconciliation · POS Dec 2025–Apr 2026 · AR as of May 27, 2026</p>
+    <div class="header-meta">
+      <span class="meta-pill">As of <strong>May 27, 2026</strong></span>
+      <span class="meta-pill">Source: THCVS POS + Chudy Sheet1 + QBO</span>
+      <span class="meta-pill">Prepared by <strong>SentryX</strong></span>
+    </div>
+  </div>
+
+  <!-- ① Executive snapshot -->
+  <div class="section">
+    <p class="section-label">① Executive Snapshot</p>
+    <div class="cards">
+      <div class="card blue">
+        <p class="card-lbl">Total consigned to THCVS</p>
+        <p class="card-val">2,230</p>
+        <p class="card-sub">Units — all-time</p>
+      </div>
+      <div class="card blue">
+        <p class="card-lbl">Total Billed (Dec–Apr)</p>
+        <p class="card-val">$13,448</p>
+        <p class="card-sub">1,721 units · $13,332 collected</p>
+      </div>
+      <div class="card amber">
+        <p class="card-lbl">Est. remaining at THCVS</p>
+        <p class="card-val">~509</p>
+        <p class="card-sub">2.7 months at April rate</p>
+      </div>
+      <div class="card red">
+        <p class="card-lbl">April drop</p>
+        <p class="card-val">−43%</p>
+        <p class="card-sub">188 units vs ~334 avg Jan–Mar</p>
+      </div>
+      <div class="card green">
+        <p class="card-lbl">AR outstanding</p>
+        <p class="card-val">$116.60</p>
+        <p class="card-sub">Invoice 1190 · 26d overdue</p>
+      </div>
+      <div class="card purple">
+        <p class="card-lbl">May forecast</p>
+        <p class="card-val">~$4,700</p>
+        <p class="card-sub">Incl. Lil Juicy's $3,360</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② Consignment shipment history -->
+  <div class="section">
+    <p class="section-label">② Consignment Shipment History — Units Sent to THCVS</p>
+    <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ship Date</th>
+          <th class="r">JL Sativa</th>
+          <th class="r">JL Hybrid</th>
+          <th class="r">JL Indica</th>
+          <th class="r">SL Sativa</th>
+          <th class="r">SL Hybrid</th>
+          <th class="r">SL Indica</th>
+          <th class="r">Lil Juicy's</th>
+          <th class="r">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>11/14/2025</td><td class="r">10</td><td class="r">10</td><td class="r">10</td><td class="r">50</td><td class="r">50</td><td class="r">50</td><td class="r muted">—</td><td class="r">180</td></tr>
+        <tr><td>11/14/2025</td><td class="r">10</td><td class="r">10</td><td class="r">10</td><td class="r">50</td><td class="r">50</td><td class="r">50</td><td class="r muted">—</td><td class="r">180</td></tr>
+        <tr><td>11/14/2025</td><td class="r">10</td><td class="r">10</td><td class="r">10</td><td class="r">50</td><td class="r">50</td><td class="r">50</td><td class="r muted">—</td><td class="r">180</td></tr>
+        <tr><td>11/25/2025 ×3</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r">150</td><td class="r">150</td><td class="r">150</td><td class="r muted">—</td><td class="r">450</td></tr>
+        <tr><td>01/05/2026 · Inv 1088</td><td class="r">10</td><td class="r">13</td><td class="r">9</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r">32</td></tr>
+        <tr><td>01/08/2026 · Inv 1093</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r">130</td><td class="r">130</td><td class="r">130</td><td class="r muted">—</td><td class="r">390</td></tr>
+        <tr><td>02/24/2026</td><td class="r">15</td><td class="r">25</td><td class="r">5</td><td class="r">130</td><td class="r">60</td><td class="r">10</td><td class="r muted">—</td><td class="r">245</td></tr>
+        <tr><td>04/22/2026</td><td class="r">50</td><td class="r">41</td><td class="r">45</td><td class="r">108</td><td class="r">75</td><td class="r">44</td><td class="r muted">—</td><td class="r">363</td></tr>
+        <tr><td>04/29/2026 <span class="badge badge-purple">Lil Juicy's</span></td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r">210</td><td class="r">210</td></tr>
+      </tbody>
+      <tfoot>
+        <tr class="tbl-foot"><td>TOTAL</td><td class="r">105</td><td class="r">109</td><td class="r">89</td><td class="r">668</td><td class="r">565</td><td class="r">484</td><td class="r">210</td><td class="r">2,230</td></tr>
+      </tfoot>
+    </table>
+    </div>
+  </div>
+
+  <!-- ③ POS Sales Performance -->
+  <div class="section">
+    <p class="section-label">③ POS Sales Performance — THCVS Register (Dec 2025–Apr 2026)</p>
+
+    <div class="two-col" style="margin-bottom:16px;">
+      <div class="chart-wrap">
+        <p class="chart-title">Monthly units sold</p>
+        <div style="position:relative;height:200px;">
+          <canvas id="unitsChart" role="img" aria-label="Monthly units sold Dec-Apr">Dec 531, Jan 338, Feb 336, Mar 328, Apr 188</canvas>
+        </div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#185fa5;"></span>Juicy Lucy</span>
+          <span><span class="legend-dot" style="background:#3b6d11;"></span>Single Ladies</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <p class="chart-title">Monthly COGS $ owed to Lucy's Rock</p>
+        <div style="position:relative;height:200px;">
+          <canvas id="revenueChart" role="img" aria-label="Monthly revenue Dec-Apr">Dec $2,950, Jan $4,298, Feb $3,262, Mar $2,819, Apr $1,468</canvas>
+        </div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background:#185fa5;"></span>Juicy Lucy $</span>
+          <span><span class="legend-dot" style="background:#3b6d11;"></span>Single Ladies $</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th class="r">Dec <span style="font-weight:400;color:#b4b2a9;">(est.)</span></th>
+          <th class="r">Jan</th>
+          <th class="r">Feb</th>
+          <th class="r">Mar</th>
+          <th class="r">Apr</th>
+          <th class="r">Total units</th>
+          <th class="r">Total COGS</th>
+          <th class="r">Jan→Apr Δ%</th>
+          <th>Trend</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>SL Sativa — Mimosa</td><td class="r muted">~177</td><td class="r">117</td><td class="r">37</td><td class="r">98</td><td class="r">57</td><td class="r">486</td><td class="r">$2,697.30</td><td class="r" style="color:#a32d2d;">−51%</td><td><span class="badge badge-amber">Volatile</span></td></tr>
+        <tr><td>SL Hybrid — Wedding Cake</td><td class="r muted">~177</td><td class="r">44</td><td class="r">68</td><td class="r">63</td><td class="r">37</td><td class="r">389</td><td class="r">$2,158.95</td><td class="r" style="color:#a32d2d;">−16%</td><td><span class="badge badge-amber">Declining</span></td></tr>
+        <tr><td>SL Indica — Ice Cream Cake</td><td class="r muted">~177</td><td class="r">39</td><td class="r">65</td><td class="r">46</td><td class="r">40</td><td class="r">367</td><td class="r">$2,036.85</td><td class="r" style="color:#3b6d11;">+3%</td><td><span class="badge badge-green">Stable ✓</span></td></tr>
+        <tr><td>JL Sativa — Trop Cherry</td><td class="r muted">—</td><td class="r">50</td><td class="r">60</td><td class="r">32</td><td class="r">20</td><td class="r">162</td><td class="r">$2,213.06</td><td class="r" style="color:#a32d2d;">−60%</td><td><span class="badge badge-red">Dropping</span></td></tr>
+        <tr><td>JL Hybrid — Gelato 41</td><td class="r muted">—</td><td class="r">47</td><td class="r">58</td><td class="r">49</td><td class="r">12</td><td class="r">166</td><td class="r">$2,268.98</td><td class="r" style="color:#a32d2d;">−74%</td><td><span class="badge badge-red">Worst ⚠</span></td></tr>
+        <tr><td>JL Indica — Runtz</td><td class="r muted">—</td><td class="r">41</td><td class="r">48</td><td class="r">40</td><td class="r">22</td><td class="r">151</td><td class="r">$2,070.45</td><td class="r" style="color:#a32d2d;">−46%</td><td><span class="badge badge-red">Dropping</span></td></tr>
+        <tr><td><em>Lil Juicy's (all 3)</em></td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">—</td><td class="r muted">0</td><td class="r">0</td><td class="r">$0</td><td class="r muted">—</td><td><span class="badge badge-purple">New 4/29</span></td></tr>
+      </tbody>
+      <tfoot>
+        <tr class="tbl-foot"><td>TOTAL</td><td class="r">~531</td><td class="r">338</td><td class="r">336</td><td class="r">328</td><td class="r">188</td><td class="r">1,721</td><td class="r">$13,445.59</td><td class="r" style="color:#a32d2d;">−44%</td><td></td></tr>
+      </tfoot>
+    </table>
+    </div>
+  </div>
+
+  <!-- ④ Inventory Remaining -->
+  <div class="section">
+    <p class="section-label">④ Inventory Remaining at THCVS (est.)</p>
+
+    <div class="tbl-wrap" style="margin-bottom:16px;">
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th class="r">Consigned</th>
+          <th class="r">Sold Dec–Apr</th>
+          <th class="r">Remaining</th>
+          <th class="r">Months of inv (@ Apr rate)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>SL Hybrid — Wedding Cake</td><td class="r">565</td><td class="r">389</td><td class="r">176</td><td class="r" style="color:#ba7517;font-weight:500;">4.8 mo</td><td><span class="badge badge-amber">Watch</span></td></tr>
+        <tr><td>SL Sativa — Mimosa</td><td class="r">668</td><td class="r">486</td><td class="r">182</td><td class="r" style="color:#ba7517;">3.2 mo</td><td><span class="badge badge-amber">Watch</span></td></tr>
+        <tr><td>SL Indica — Ice Cream Cake</td><td class="r">484</td><td class="r">367</td><td class="r">117</td><td class="r" style="color:#3b6d11;">2.9 mo</td><td><span class="badge badge-green">Normal</span></td></tr>
+        <tr><td>JL Sativa — Trop Cherry</td><td class="r">105</td><td class="r">162</td><td class="r" style="color:#a32d2d;font-weight:500;">−57</td><td class="r muted">—</td><td><span class="badge badge-red">PDF missing ~90u ⚠</span></td></tr>
+        <tr><td>JL Hybrid — Gelato 41</td><td class="r">109</td><td class="r">166</td><td class="r" style="color:#a32d2d;font-weight:500;">−57</td><td class="r muted">—</td><td><span class="badge badge-red">PDF missing ~90u ⚠</span></td></tr>
+        <tr><td>JL Indica — Runtz</td><td class="r">89</td><td class="r">151</td><td class="r" style="color:#a32d2d;font-weight:500;">−62</td><td class="r muted">—</td><td><span class="badge badge-red">PDF missing ~90u ⚠</span></td></tr>
+        <tr><td>Lil Juicy's (all 3 strains)</td><td class="r">210</td><td class="r">0</td><td class="r" style="color:#534ab7;font-weight:500;">210</td><td class="r muted">—</td><td><span class="badge badge-purple">No sales yet — arrived 4/29</span></td></tr>
+      </tbody>
+      <tfoot>
+        <tr class="tbl-foot"><td>TOTAL (est.)</td><td class="r">2,230</td><td class="r">1,721</td><td class="r">~509</td><td class="r" style="color:#ba7517;">2.7 mo</td><td></td></tr>
+      </tfoot>
+    </table>
+    </div>
+
+    <p style="font-size:12px;color:#888780;margin-bottom:6px;margin-top:4px;">📝 <strong style="color:#5f5e5a;">March BOGO note:</strong> A BOGO promotion ran in March — giveaway unit count not yet confirmed. Confirm with Nick which SKUs and how many units were given away.</p>
+    <p style="font-size:12px;color:#5f5e5a;margin-bottom:12px;margin-top:14px;">Inventory remaining by SKU (months at April sell rate):</p>
+    <div>
+      <div class="bar-row"><span class="bar-lbl">SL Wedding Cake</span><div class="bar-bg"><div class="bar-fill" style="width:48%;background:#ba7517;"></div></div><span class="bar-val" style="color:#ba7517;">4.8 mo</span></div>
+      <div class="bar-row"><span class="bar-lbl">SL Mimosa</span><div class="bar-bg"><div class="bar-fill" style="width:32%;background:#ba7517;"></div></div><span class="bar-val" style="color:#ba7517;">3.2 mo</span></div>
+      <div class="bar-row"><span class="bar-lbl">SL Ice Cream Cake</span><div class="bar-bg"><div class="bar-fill" style="width:29%;background:#3b6d11;"></div></div><span class="bar-val" style="color:#3b6d11;">2.9 mo</span></div>
+      <div class="bar-row"><span class="bar-lbl">Lil Juicy's (new)</span><div class="bar-bg"><div class="bar-fill" style="width:100%;background:#534ab7;"></div></div><span class="bar-val" style="color:#534ab7;">TBD</span></div>
+    </div>
+  </div>
+
+  <!-- ⑤ AR Status -->
+  <div class="section">
+    <p class="section-label">⑤ A/R Status — THCVS Payments to Lucy's Rock</p>
+    <div class="tbl-wrap" style="margin-bottom:16px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Invoice</th>
+          <th class="r">Invoice total</th>
+          <th class="r">Paid</th>
+          <th class="r">Outstanding</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Dec 2025</td><td class="muted">~1088s</td><td class="r">$2,949.54</td><td class="r">$2,949.54</td><td class="r">$0.00</td><td><span class="badge badge-green">Paid ✓</span></td></tr>
+        <tr><td>Jan 2026</td><td class="muted">~</td><td class="r">$4,297.66</td><td class="r">$4,297.66</td><td class="r">$0.00</td><td><span class="badge badge-green">Paid ✓</span></td></tr>
+        <tr><td>Feb 2026</td><td class="muted">~</td><td class="r">$3,262.34</td><td class="r">$3,262.34</td><td class="r">$0.00</td><td><span class="badge badge-green">Paid ✓</span></td></tr>
+        <tr><td>Mar 2026</td><td class="muted">~</td><td class="r">$2,819.02</td><td class="r">$2,819.02</td><td class="r">$0.00</td><td><span class="badge badge-green">Paid ✓</span></td></tr>
+        <tr style="background:#fff8f0;"><td><strong>Apr 2026</strong></td><td><strong>1190</strong></td><td class="r"><strong>$1,467.54</strong></td><td class="r">$1,350.94</td><td class="r" style="color:#a32d2d;font-weight:500;"><strong>$116.60</strong></td><td><span class="badge badge-amber">26d overdue</span></td></tr>
+        <tr><td><em>May 2026</em></td><td class="muted">Pending</td><td class="r"><em>~$4,700</em></td><td class="r muted">—</td><td class="r muted">—</td><td><span class="badge badge-blue">Not yet issued</span></td></tr>
+      </tbody>
+      <tfoot>
+        <tr class="tbl-foot"><td colspan="4">Total confirmed outstanding</td><td class="r" style="color:#a32d2d;">$116.60</td><td></td></tr>
+      </tfoot>
+    </table>
+    </div>
+    <div class="alert alert-amber">
+      <strong>Action needed:</strong> Invoice 1190 — $116.60 balance due, 26 days past due date (04/30/2026). Send payment reminder to Matthew / THCVS.
+    </div>
+  </div>
+
+  <!-- ⑥ May Forecast -->
+  <div class="section">
+    <p class="section-label">⑥ May 2026 Forecast — THCVS Invoice</p>
+
+    <div class="highlight-box">
+      <p class="hl-label">Estimated May Invoice Total</p>
+      <p class="hl-val">~$4,562 – $4,958</p>
+      <p class="hl-sub">Lil Juicy's batch ($3,360) is the dominant driver — 3.3× April invoice</p>
+    </div>
+
+    <div class="tbl-wrap" style="margin-bottom:16px;">
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th class="r">Apr sold (baseline)</th>
+          <th class="r">Est. May units</th>
+          <th class="r">Unit price</th>
+          <th class="r">Est. May $</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>JL Sativa — Trop Cherry</td><td class="r">20</td><td class="r">~15–20</td><td class="r">$13.43</td><td class="r">$202–$269</td><td><span class="badge badge-blue">Low stock</span></td></tr>
+        <tr><td>JL Hybrid — Gelato 41</td><td class="r">12</td><td class="r">~10–12</td><td class="r">$13.33</td><td class="r">$133–$160</td><td><span class="badge badge-red">Almost out</span></td></tr>
+        <tr><td>JL Indica — Runtz</td><td class="r">22</td><td class="r">~15–22</td><td class="r">$13.42</td><td class="r">$201–$295</td><td><span class="badge badge-blue">Low stock</span></td></tr>
+        <tr><td>SL Sativa — Mimosa</td><td class="r">57</td><td class="r">~50–60</td><td class="r">$5.55</td><td class="r">$278–$333</td><td><span class="badge badge-green">Good stock</span></td></tr>
+        <tr><td>SL Hybrid — Wedding Cake</td><td class="r">37</td><td class="r">~35–45</td><td class="r">$5.55</td><td class="r">$194–$250</td><td><span class="badge badge-green">Good stock</span></td></tr>
+        <tr><td>SL Indica — Ice Cream Cake</td><td class="r">40</td><td class="r">~35–45</td><td class="r">$5.55</td><td class="r">$194–$250</td><td><span class="badge badge-green">Good stock</span></td></tr>
+        <tr style="background:#f8f0ff;"><td><strong>Lil Juicy's Tins (all 3)</strong></td><td class="r muted">—</td><td class="r"><strong>210 (full batch)</strong></td><td class="r"><strong>$16.00</strong></td><td class="r" style="color:#534ab7;font-weight:500;"><strong>$3,360.00</strong></td><td><span class="badge badge-purple">Matthew confirmed full batch</span></td></tr>
+      </tbody>
+      <tfoot>
+        <tr class="tbl-foot">
+          <td colspan="4">May invoice estimate (SL + JL only)</td>
+          <td class="r">$1,202–$1,557</td>
+          <td></td>
+        </tr>
+        <tr class="tbl-foot" style="font-size:14px;">
+          <td colspan="4"><strong>May invoice total (incl. Lil Juicy's)</strong></td>
+          <td class="r" style="color:#534ab7;"><strong>~$4,562–$4,918</strong></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    </div>
+
+    <div class="chart-wrap">
+      <p class="chart-title">Revenue comparison — Jan–Apr actuals vs May estimate</p>
+      <div style="position:relative;height:220px;">
+        <canvas id="forecastChart" role="img" aria-label="Revenue Dec to May with May forecast">Dec $2,950, Jan $4,298, Feb $3,262, Mar $2,819, Apr $1,468, May est $4,562</canvas>
+      </div>
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background:#185fa5;"></span>JL</span>
+        <span><span class="legend-dot" style="background:#3b6d11;"></span>SL</span>
+        <span><span class="legend-dot" style="background:#534ab7;"></span>Lil Juicy's (new)</span>
+        <span><span class="legend-dot" style="background:#d3d1c7;border:1px dashed #888;"></span>Estimate</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑦ Key Issues -->
+  <div class="section">
+    <p class="section-label">⑦ Key Issues & Action Items</p>
+
+    <div class="alert alert-red">
+      <strong>⚠ First delivery discrepancy — needs contract verification.</strong> Per the consignment agreement, the first delivery was <strong>SL: 900 units, JL: 180 units</strong>. However, Chudy's tracking only shows <strong>JL: 90 units</strong> delivered (short 90 units vs. contract). This is the primary reason JL inventory shows negative balances (−57, −57, −62). Needs to be reconciled with Cody/THCVS to confirm whether the remaining 90 units were delivered or whether the contract needs to be revised.
+    </div>
+    <div class="alert alert-blue" style="margin-top:10px;">
+      <strong>📋 Note:</strong> This report <strong>does not include SO 1002.</strong>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>Lucy's Rock LLC · THCVS Consignment Reconciliation · Prepared by SentryX · May 27, 2026</p>
+    <p style="margin-top:4px;">Sources: THCVS POS (vaporgenius Lightspeed) · Cody PDF transfers · LightRail consignee report · QBO Sales Summary · QBO AR Aging Detail</p>
+  </div>
+
+</div>
+
+<script>
+// Chart defaults
+Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#888780';
+
+// ① Units chart
+new Chart(document.getElementById('unitsChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Dec','Jan','Feb','Mar','Apr'],
+    datasets: [
+      { label: 'Juicy Lucy', data: [0, 138, 166, 121, 54], backgroundColor: '#185fa5', stack: 's' },
+      { label: 'Single Ladies', data: [531, 200, 170, 207, 134], backgroundColor: '#3b6d11', stack: 's' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, grid: { color: '#e8e6df' }, ticks: { callback: v => v } }
+    }
+  }
+});
+
+// ② Revenue chart
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Dec','Jan','Feb','Mar','Apr'],
+    datasets: [
+      { label: 'JL $', data: [0, 1839.54, 2318.94, 1622.82, 723.84], backgroundColor: '#185fa5', stack: 's' },
+      { label: 'SL $', data: [2949.54, 1110.00, 943.40, 1148.85, 743.70], backgroundColor: '#3b6d11', stack: 's' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': $' + ctx.raw.toLocaleString('en-US', {minimumFractionDigits:2}) } }
+    },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, grid: { color: '#e8e6df' }, ticks: { callback: v => '$' + (v/1000).toFixed(1) + 'K' } }
+    }
+  }
+});
+
+// ③ Forecast chart
+new Chart(document.getElementById('forecastChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Dec','Jan','Feb','Mar','Apr','May (est.)'],
+    datasets: [
+      { label: 'JL $', data: [0, 1839.54, 2318.94, 1622.82, 723.84, 536], backgroundColor: ['#185fa5','#185fa5','#185fa5','#185fa5','#185fa5','rgba(24,95,165,0.45)'], stack: 's' },
+      { label: 'SL $', data: [2949.54, 1110.00, 943.40, 1148.85, 743.70, 666], backgroundColor: ['#3b6d11','#3b6d11','#3b6d11','#3b6d11','#3b6d11','rgba(59,109,17,0.45)'], stack: 's' },
+      { label: "Lil Juicy's $", data: [0, 0, 0, 0, 0, 3360], backgroundColor: ['transparent','transparent','transparent','transparent','transparent','rgba(83,74,183,0.7)'], stack: 's' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': $' + ctx.raw.toLocaleString('en-US', {minimumFractionDigits:2}) } }
+    },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, grid: { color: '#e8e6df' }, ticks: { callback: v => '$' + (v/1000).toFixed(1) + 'K' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
